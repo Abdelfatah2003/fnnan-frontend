@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>تسجيل الدخول - منصة التعبير</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- شريط التنقل -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="logo">منصة <span>التعبير</span></a>
+      <div class="nav-links">
+        <a href="index.html">الرئيسية</a>
+        <a href="artists.html">الفنانون</a>
+        <a href="register.html">انضم إلينا</a>
+      </div>
+      <div class="user-nav" id="userNav">
+        <!-- سيتم ملؤه بالجافا سكريبت -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- محتوى الصفحة -->
+  <section class="section" style="background: #f3e5f5;">
+    <div class="container" style="max-width: 500px;">
+      <div class="card">
+        <h2 style="text-align:center; color:#6a1b9a; margin-bottom:20px;">مرحباً بك مجدداً</h2>
+        <p style="text-align:center; margin-bottom:30px;">سجل دخولك إلى مجتمع الفن</p>
+
+        <!-- رسالة نجاح -->
+        <div id="successMsg" class="success" style="display:none; text-align:center; padding:15px; background:#e8f5e9; color:#2e7d32; border-radius:8px;">
+          مرحباً بك! تم تسجيل الدخول بنجاح 🎉
+        </div>
+
+        <!-- نموذج الدخول -->
+        <form id="loginForm">
+          <label>البريد الإلكتروني</label>
+          <input type="email" name="email" id="email" required style="width:100%; padding:12px; margin:15px 0; border:1px solid #ddd; border-radius:8px; font-size:16px;" />
+
+          <label>كلمة المرور</label>
+          <input type="password" name="password" id="password" required style="width:100%; padding:12px; margin:15px 0; border:1px solid #ddd; border-radius:8px; font-size:16px;" />
+
+          <button type="submit" class="btn-primary" style="width:100%; margin-top:20px;">تسجيل الدخول</button>
+        </form>
+
+        <div style="text-align:center; margin-top:20px; color:#666;">
+          ليس لديك حساب؟ <a href="register.html" style="color:#6a1b9a; text-decoration:none;">أنشئ حساباً</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- تذييل الصفحة -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2025 منصة التعبير. جميع الحقوق محفوظة.</p>
+    </div>
+  </footer>
+
+  <!-- الجافا سكريبت -->
+  <script>
+    // عرض حالة المستخدم في الشريط
+    function updateUserNav() {
+      const userNav = document.getElementById('userNav');
+      const user = JSON.parse(localStorage.getItem('user'));
+
+      if (user && user.name) {
+        userNav.innerHTML = `
+          <span class="welcome">مرحباً ${user.name}</span>
+          <button onclick="logout()" class="btn">تسجيل الخروج</button>
+        `;
+      } else {
+        userNav.innerHTML = `
+          <a href="login.html" class="btn">تسجيل الدخول</a>
+          <a href="register.html" class="btn">إنشاء حساب</a>
+        `;
+      }
+    }
+
+    // تسجيل الخروج
+    function logout() {
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('user');
+      alert('تم تسجيل الخروج');
+      location.reload();
+    }
+
+    // تسجيل الدخول
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      try {
+        const response = await fetch('https://fnnan-server.onrender.com/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          // حفظ البيانات
+          localStorage.setItem('authToken', result.token);
+          localStorage.setItem('user', JSON.stringify(result.user));
+
+          // عرض رسالة النجاح
+          document.getElementById('successMsg').style.display = 'block';
+          document.getElementById('loginForm').style.display = 'none';
+
+          // الانتقال بعد 2 ثانية
+          setTimeout(() => {
+            window.location.href = 'index.html';
+          }, 2000);
+        } else {
+          alert('خطأ: ' + result.message);
+        }
+      } catch (error) {
+        alert('فشل الاتصال بالخادم');
+      }
+    });
+
+    // تشغيل عند التحميل
+    document.addEventListener('DOMContentLoaded', updateUserNav);
+  </script>
+</body>
+</html>

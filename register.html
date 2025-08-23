@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>انضم إلى منصة التعبير</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- شريط التنقل -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="logo">منصة <span>التعبير</span></a>
+      <div class="nav-links">
+        <a href="index.html">الرئيسية</a>
+        <a href="artists.html">الفنانون</a>
+        <a href="login.html">تسجيل الدخول</a>
+      </div>
+      <div class="user-nav" id="userNav">
+        <!-- سيتم ملؤه بالجافا سكريبت -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- محتوى الصفحة -->
+  <section class="section" style="background: #f3e5f5;">
+    <div class="container" style="max-width: 550px;">
+      <div class="card">
+        <h2 style="text-align:center; color:#6a1b9a; margin-bottom:20px;">انضم إلى مجتمع الفن</h2>
+        <p style="text-align:center; margin-bottom:30px;">أين يُسمَع صوت كل فنان</p>
+
+        <form id="registerForm">
+          <label>الاسم الكامل</label>
+          <input type="text" name="name" id="name" required style="width:100%; padding:12px; margin:15px 0; border:1px solid #ddd; border-radius:8px;" />
+
+          <label>البريد الإلكتروني</label>
+          <input type="email" name="email" id="email" required style="width:100%; padding:12px; margin:15px 0; border:1px solid #ddd; border-radius:8px;" />
+
+          <label>كلمة المرور</label>
+          <input type="password" name="password" id="password" required style="width:100%; padding:12px; margin:15px 0; border:1px solid #ddd; border-radius:8px;" />
+
+          <label>مجال الفن (مثل: رسم، موسيقى، شعر...)</label>
+          <input type="text" name="artType" id="artType" required style="width:100%; padding:12px; margin:15px 0; border:1px solid #ddd; border-radius:8px;" />
+
+          <label>الصورة الشخصية (اختياري)</label>
+          <input type="file" id="avatarInput" accept="image/*" style="width:100%; padding:10px 0;" />
+
+          <button type="submit" class="btn-primary" style="width:100%; margin-top:20px;">إنشاء الحساب</button>
+        </form>
+
+        <div style="text-align:center; margin-top:20px; color:#666;">
+          لديك حساب؟ <a href="login.html" style="color:#6a1b9a; text-decoration:none;">سجل الدخول</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- تذييل الصفحة -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2025 منصة التعبير. جميع الحقوق محفوظة.</p>
+    </div>
+  </footer>
+
+  <!-- الجافا سكريبت -->
+  <script>
+    // عرض حالة المستخدم في الشريط
+    function updateUserNav() {
+      const userNav = document.getElementById('userNav');
+      const user = JSON.parse(localStorage.getItem('user'));
+
+      if (user && user.name) {
+        userNav.innerHTML = `
+          <span class="welcome">مرحباً ${user.name}</span>
+          <button onclick="logout()" class="btn">تسجيل الخروج</button>
+        `;
+      } else {
+        userNav.innerHTML = `
+          <a href="login.html" class="btn">تسجيل الدخول</a>
+          <a href="register.html" class="btn">إنشاء حساب</a>
+        `;
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('user');
+      alert('تم تسجيل الخروج');
+      location.reload();
+    }
+
+    // تسجيل مستخدم جديد
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const artType = document.getElementById('artType').value;
+
+      // قراءة الصورة
+      let avatar = 'https://via.placeholder.com/150';
+      const fileInput = document.getElementById('avatarInput');
+      if (fileInput.files[0]) {
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        await new Promise((resolve) => {
+          reader.onload = () => {
+            avatar = reader.result;
+            resolve();
+          };
+        });
+      }
+
+      try {
+        const response = await fetch('https://fnnan-server.onrender.com/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password, artType, avatar })
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          alert('تم التسجيل بنجاح! أهلاً بك في منصة التعبير 🎨');
+          window.location.href = 'login.html';
+        } else {
+          alert('خطأ: ' + result.message);
+        }
+      } catch (error) {
+        alert('فشل الاتصال بالخادم');
+      }
+    });
+
+    // تشغيل عند التحميل
+    document.addEventListener('DOMContentLoaded', updateUserNav);
+  </script>
+</body>
+</html>
