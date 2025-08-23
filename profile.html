@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الصفحة الشخصية - منصة فنان</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        /* خلفية متحركة */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            animation: float 15s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        /* شريط التنقل */
+        .navbar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .user-menu {
+            position: relative;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        /* المحتوى الرئيسي */
+        .main-content {
+            margin-top: 80px;
+            padding: 2rem;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* غلاف الملف الشخصي */
+        .profile-cover {
+            height: 300px;
+            background: linear-gradient(45deg, rgba(255, 107, 107, 0.3), rgba(78, 205, 196, 0.3));
+            border-radius: 25px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .cover-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 25px;
+        }
+
+        .profile-header {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+            padding: 2rem;
+            display: flex;
+            align-items: end;
+            gap: 2rem;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border: 4px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            flex-shrink: 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .profile-info h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .profile-info p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* أزرار العمليات */
+        .profile-actions {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .action-btn {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+        }
+
+        /* محتوى الملف الشخصي */
+        .profile-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 1.5rem;
+        }
+
+        .info-card h3 {
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .info-item {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .info-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .skill-tag {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* منطقة المنشورات */
+        .posts-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .tab {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .tab.active,
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .posts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .post-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .post-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .post-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(45deg, rgba(255, 107, 107, 0.3), rgba(78, 205, 196, 0.3));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .post-content {
+            padding: 1.5rem;
+        }
+
+        .post-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .post-description {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .post-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .post-stats {
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* تبديل اللغة */
+        .language-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .language-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* الاستجابة للأجهزة المحمولة */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .profile-stats {
+                justify-content: center;
+            }
+
+            .profile-content {
+                grid-template-columns: 1fr;
+            }
+
+            .posts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-tabs {
+                overflow-x: auto;
+                white-space: nowrap;
+                padding-bottom: 0.5rem;
+            }
+
+            .profile-actions {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* نافذة تعديل الملف الشخصي */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4ecdc4;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: end;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .btn-save {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+
+    <!-- ربط ملفات النظام -->
+    <script type="module">
+      import { API_ENDPOINTS } from './config.js';
+      window.API_ENDPOINTS = API_ENDPOINTS;
+    </script>
+    <script src="shared.js"></script>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    
+    <!-- شريط التنقل -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo" data-ar="🎨 فنان" data-en="🎨 Fnnan">🎨 فنان</a>
+            
+            <ul class="nav-links">
+                <li><a href="index.html" data-ar="الرئيسية" data-en="Home">الرئيسية</a></li>
+                <li><a href="artists.html" data-ar="الفنانون" data-en="Artists">الفنانون</a></li>
+                <li><a href="profile.html" class="active" data-ar="ملفي الشخصي" data-en="My Profile">ملفي الشخصي</a></li>
+                <li><a href="chat.html" data-ar="الدردشة" data-en="Chat">الدردشة</a></li>
+            </ul>
+            
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <button class="language-toggle" onclick="toggleLanguage()" id="langBtn">English</button>
+                <div class="user-menu">
+                    <div class="user-avatar" id="navAvatar">👤</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content">
+        <!-- غلاف الملف الشخصي -->
+        <div class="profile-cover">
+            <div class="profile-actions">
+                <button class="action-btn btn-primary" onclick="openEditModal()" data-ar="تعديل الملف الشخصي" data-en="Edit Profile">تعديل الملف الشخصي</button>
+                <button class="action-btn" data-ar="إعدادات الخصوصية" data-en="Privacy Settings">إعدادات الخصوصية</button>
+                <button class="action-btn" data-ar="مشاركة الملف" data-en="Share Profile">مشاركة الملف</button>
+            </div>
+            
+            <div class="profile-header">
+                <div class="profile-avatar" id="profileAvatar">🎨</div>
+                <div class="profile-info">
+                    <h1 id="userName" data-ar="أحمد محمد" data-en="Ahmed Mohammed">أحمد محمد</h1>
+                    <p id="userTitle" data-ar="فنان رقمي ومصمم جرافيك" data-en="Digital Artist & Graphic Designer">فنان رقمي ومصمم جرافيك</p>
+                    <div class="profile-stats">
+                        <div class="stat">
+                            <span class="stat-number" id="postCount">0</span>
+                            <span class="stat-label" data-ar="منشور" data-en="Posts">منشور</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number" id="followerCount">0</span>
+                            <span class="stat-label" data-ar="متابع" data-en="Followers">متابع</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number" id="followingCount">0</span>
+                            <span class="stat-label" data-ar="متابَع" data-en="Following">متابَع</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number" id="rating">4.8</span>
+                            <span class="stat-label" data-ar="تقييم" data-en="Rating">تقييم</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- محتوى الملف الشخصي -->
+        <div class="profile-content">
+            <!-- الشريط الجانبي -->
+            <div class="sidebar">
+                <!-- معلومات شخصية -->
+                <div class="info-card">
+                    <h3 data-ar="المعلومات الشخصية" data-en="Personal Information">المعلومات الشخصية</h3>
+                    <div class="info-item">
+                        <div class="info-icon">📍</div>
+                        <div>
+                            <strong data-ar="الموقع:" data-en="Location:">الموقع:</strong>
+                            <span id="userLocation" data-ar="القاهرة، مصر" data-en="Cairo, Egypt">القاهرة، مصر</span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon">🎂</div>
+                        <div>
+                            <strong data-ar="العمر:" data-en="Age:">العمر:</strong>
+                            <span id="userAge" data-ar="28 سنة" data-en="28 years">28 سنة</span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon">📧</div>
+                        <div>
+                            <strong data-ar="البريد:" data-en="Email:">البريد:</strong>
+                            <span id="userEmail">ahmed@example.com</span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon">📱</div>
+                        <div>
+                            <strong data-ar="الهاتف:" data-en="Phone:">الهاتف:</strong>
+                            <span id="userPhone">+20 123 456 789</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- نبذة عني -->
+                <div class="info-card">
+                    <h3 data-ar="نبذة عني" data-en="About Me">نبذة عني</h3>
+                    <p id="userBio" data-ar="فنان رقمي شغوف بالإبداع والتصميم. أحب استكشاف تقنيات جديدة في الفن الرقمي وأسعى لتطوير مهاراتي باستمرار. أعمل على مشاريع متنوعة من التصميم الجرافيكي إلى الرسم الرقمي." data-en="A passionate digital artist who loves creativity and design. I enjoy exploring new techniques in digital art and continuously strive to develop my skills. I work on diverse projects from graphic design to digital painting.">فنان رقمي شغوف بالإبداع والتصميم. أحب استكشاف تقنيات جديدة في الفن الرقمي وأسعى لتطوير مهاراتي باستمرار. أعمل على مشاريع متنوعة من التصميم الجرافيكي إلى الرسم الرقمي.</p>
+                </div>
+
+                <!-- المهارات -->
+                <div class="info-card">
+                    <h3 data-ar="المهارات" data-en="Skills">المهارات</h3>
+                    <div class="skills-list" id="skillsList">
+                        <span class="skill-tag" data-ar="الرسم الرقمي" data-en="Digital Painting">الرسم الرقمي</span>
+                        <span class="skill-tag" data-ar="التصميم الجرافيكي" data-en="Graphic Design">التصميم الجرافيكي</span>
+                        <span class="skill-tag" data-ar="التصوير" data-en="Photography">التصوير</span>
+                        <span class="skill-tag" data-ar="الإلوستريتور" data-en="Illustration">الإلوستريتور</span>
+                        <span class="skill-tag" data-ar="الفوتوشوب" data-en="Photoshop">الفوتوشوب</span>
+                        <span class="skill-tag" data-ar="الخط العربي" data-en="Arabic Calligraphy">الخط العربي</span>
+                    </div>
+                </div>
+
+                <!-- الإنجازات -->
+                <div class="info-card">
+                    <h3 data-ar="الإنجازات" data-en="Achievements">الإنجازات</h3>
+                    <div class="info-item">
+                        <div class="info-icon">🏆</div>
+                        <div data-ar="الفائز بمسابقة الفن الرقمي 2024" data-en="Winner of Digital Art Contest 2024">الفائز بمسابقة الفن الرقمي 2024</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon">⭐</div>
+                        <div data-ar="أفضل تصميم في معرض القاهرة" data-en="Best Design at Cairo Exhibition">أفضل تصميم في معرض القاهرة</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon">🎨</div>
+                        <div data-ar="200+ عمل فني منشور" data-en="200+ Published Artworks">200+ عمل فني منشور</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قسم المنشورات -->
+            <div class="posts-section">
+                <div class="section-header">
+                    <h2 data-ar="أعمالي الفنية" data-en="My Artworks">أعمالي الفنية</h2>
+                    <button class="action-btn btn-primary" onclick="uploadArtwork()" data-ar="+ منشور جديد" data-en="+ New Post">+ منشور جديد</button>
+                </div>
+
+                <div class="filter-tabs">
+                    <button class="tab active" onclick="filterPosts('all')" data-ar="جميع الأعمال" data-en="All Works">جميع الأعمال</button>
+                    <button class="tab" onclick="filterPosts('painting')" data-ar="رسم" data-en="Paintings">رسم</button>
+                    <button class="tab" onclick="filterPosts('design')" data-ar="تصميم" data-en="Design">تصميم</button>
+                    <button class="tab" onclick="filterPosts('photography')" data-ar="تصوير" data-en="Photography">تصوير</button>
+                    <button class="tab" onclick="filterPosts('digital')" data-ar="فن رقمي" data-en="Digital Art">فن رقمي</button>
+                </div>
+
+                <div class="posts-grid" id="postsGrid">
+                    <!-- سيتم تعبئتها بالجافا سكريبت -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- نافذة رفع العمل الفني -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-ar="رفع عمل فني جديد" data-en="Upload New Artwork">رفع عمل فني جديد</h3>
+                <button class="close-btn" onclick="closeUploadModal()">×</button>
+            </div>
+            <form id="uploadForm" onsubmit="submitArtwork(event)">
+                <div class="form-group">
+                    <label data-ar="عنوان العمل" data-en="Title">عنوان العمل</label>
+                    <input type="text" id="artTitle" required>
+                </div>
+                <div class="form-group">
+                    <label data-ar="نوع العمل" data-en="Type">نوع العمل</label>
+                    <select id="artType" required>
+                        <option value="painting">رسم</option>
+                        <option value="design">تصميم</option>
+                        <option value="photography">تصوير</option>
+                        <option value="digital">فن رقمي</option>
+                        <option value="other">أخرى</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-ar="الصورة" data-en="Image">الصورة</label>
+                    <input type="file" id="artImage" accept="image/*" required>
+                </div>
+                <div class="form-group">
+                    <label data-ar="وصف العمل" data-en="Description">وصف العمل</label>
+                    <textarea id="artDescription" rows="3"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-cancel" onclick="closeUploadModal()">إلغاء</button>
+                    <button type="submit" class="btn btn-save">رفع العمل</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let isArabic = true;
+        let artworks = JSON.parse(localStorage.getItem('userArtworks') || '[]');
+        let user = JSON.parse(localStorage.getItem('user'));
+
+        // تحديث شريط التنقل
+        function updateUserNav() {
+            const nav = document.getElementById('userNav');
+            const navAvatar = document.getElementById('navAvatar');
+            if (user) {
+                navAvatar.textContent = user.name.charAt(0).toUpperCase();
+            } else {
+                location.href = 'login.html';
+            }
+        }
+
+        // تحميل بيانات المستخدم
+        function loadUserProfile() {
+            if (!user) {
+                alert('يجب تسجيل الدخول أولاً');
+                location.href = 'login.html';
+                return;
+            }
+
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userTitle').textContent = user.artType;
+            document.getElementById('userEmail').textContent = user.email;
+
+            // صورة افتراضية
+            const avatar = user.avatar || 'https://via.placeholder.com/150';
+            document.getElementById('profileAvatar').style.backgroundImage = `url(${avatar})`;
+            document.getElementById('profileAvatar').style.backgroundSize = 'cover';
+            document.getElementById('profileAvatar').style.backgroundPosition = 'center';
+            document.getElementById('profileAvatar').textContent = '';
+        }
+
+        // تحميل الأعمال الفنية
+        function loadArtworks() {
+            const container = document.getElementById('postsGrid');
+            container.innerHTML = '';
+
+            if (artworks.length === 0) {
+                container.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#ccc;">لم تُضف أي أعمال بعد</p>';
+                return;
+            }
+
+            artworks.forEach((art, index) => {
+                const card = document.createElement('div');
+                card.className = 'post-card';
+                card.setAttribute('data-category', art.type);
+                card.innerHTML = `
+                    <div class="post-image" style="background-image:url(${art.image});background-size:cover;background-position:center;"></div>
+                    <div class="post-content">
+                        <div class="post-title">${art.title}</div>
+                        <div class="post-description">${art.description || ''}</div>
+                        <div class="post-meta">
+                            <span>${art.date}</span>
+                            <div class="post-stats">
+                                <span>❤️ ${art.likes || 0}</span>
+                                <span>💬 ${art.comments || 0}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            document.getElementById('postCount').textContent = artworks.length;
+        }
+
+        // فتح نافذة رفع العمل
+        function uploadArtwork() {
+            document.getElementById('uploadModal').style.display = 'block';
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').style.display = 'none';
+            document.getElementById('uploadForm').reset();
+        }
+
+        // رفع العمل الفني
+        async function submitArtwork(e) {
+            e.preventDefault();
+            const title = document.getElementById('artTitle').value;
+            const type = document.getElementById('artType').value;
+            const description = document.getElementById('artDescription').value;
+            const file = document.getElementById('artImage').files[0];
+
+            if (!file) {
+                alert('يرجى اختيار صورة');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            await new Promise(resolve => reader.onload = resolve);
+
+            const artwork = {
+                id: Date.now(),
+                title,
+                type,
+                image: reader.result,
+                description,
+                date: new Date().toLocaleDateString(isArabic ? 'ar' : 'en'),
+                likes: 0,
+                comments: 0
+            };
+
+            artworks.push(artwork);
+            localStorage.setItem('userArtworks', JSON.stringify(artworks));
+            closeUploadModal();
+            loadArtworks();
+            alert(isArabic ? 'تم رفع العمل بنجاح!' : 'Artwork uploaded successfully!');
+        }
+
+        // تصفية الأعمال
+        function filterPosts(category) {
+            const cards = document.querySelectorAll('.post-card');
+            cards.forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // تحديث علامة التبويب النشطة
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // ترجمة الصفحة
+        function toggleLanguage() {
+            isArabic = !isArabic;
+            const elements = document.querySelectorAll('[data-ar][data-en]');
+            const langBtn = document.getElementById('langBtn');
+            const html = document.documentElement;
+            
+            if (isArabic) {
+                elements.forEach(el => {
+                    el.textContent = el.getAttribute('data-ar');
+                });
+                langBtn.textContent = 'English';
+                html.setAttribute('lang', 'ar');
+                html.setAttribute('dir', 'rtl');
+            } else {
+                elements.forEach(el => {
+                    el.textContent = el.getAttribute('data-en');
+                });
+                langBtn.textContent = 'العربية';
+                html.setAttribute('lang', 'en');
+                html.setAttribute('dir', 'ltr');
+            }
+        }
+
+        // عند التحميل
+        document.addEventListener('DOMContentLoaded', () => {
+            updateUserNav();
+            loadUserProfile();
+            loadArtworks();
+        });
+    </script>
+</body>
+</html>

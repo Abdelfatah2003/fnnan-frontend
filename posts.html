@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المنشورات - منصة فنان</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        /* خلفية متحركة */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            animation: float 15s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        /* شريط التنقل */
+        .navbar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .search-container {
+            position: relative;
+            margin: 0 1rem;
+        }
+
+        .search-input {
+            padding: 0.7rem 1rem 0.7rem 3rem;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            width: 300px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #4ecdc4;
+            background: rgba(255, 255, 255, 0.15);
+            width: 400px;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .notification-btn {
+            position: relative;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .notification-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: #ff6b6b;
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.4rem;
+            border-radius: 50%;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .language-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .language-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* المحتوى الرئيسي */
+        .main-content {
+            margin-top: 80px;
+            padding: 2rem;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-header h1 {
+            font-size: 3rem;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .page-header p {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* شريط التصفية */
+        .filter-bar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .filter-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .filter-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-tag {
+            padding: 0.5rem 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .filter-tag:hover,
+        .filter-tag.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #4ecdc4;
+        }
+
+        .sort-select {
+            padding: 0.7rem 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .sort-select:focus {
+            outline: none;
+            border-color: #4ecdc4;
+        }
+
+        .sort-select option {
+            background: #333;
+            color: white;
+        }
+
+        .create-post-btn {
+            padding: 0.8rem 1.5rem;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border: none;
+            border-radius: 20px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .create-post-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        /* شبكة المنشورات */
+        .posts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .post-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .post-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .post-header {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .artist-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .artist-info {
+            flex: 1;
+        }
+
+        .artist-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .post-time {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+
+        .post-menu-btn {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .post-menu-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .post-image {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(45deg, rgba(255, 107, 107, 0.3), rgba(78, 205, 196, 0.3));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .post-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .post-card:hover .post-image::before {
+            opacity: 1;
+        }
+
+        .artwork-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .post-content {
+            padding: 1.5rem;
+        }
+
+        .post-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            line-height: 1.4;
+        }
+
+        .post-description {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .post-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .post-tag {
+            background: rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.9);
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .post-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.5rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .action-btn.liked {
+            color: #ff6b6b;
+        }
+
+        .action-btn.bookmarked {
+            color: #feca57;
+        }
+
+        .post-stats {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+
+        /* تحميل المزيد */
+        .load-more {
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        .load-more-btn {
+            padding: 1rem 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .load-more-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* التحميل */
+        .loading {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #4ecdc4;
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* الاستجابة للأجهزة المحمولة */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .search-input {
+                width: 200px;
+            }
+
+            .search-input:focus {
+                width: 250px;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-section {
+                justify-content: center;
+            }
+
+            .posts-container {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .page-header h1 {
+                font-size: 2rem;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+        }
+
+        /* نافذة عرض المنشور */
+        .post-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-body {
+            padding: 0;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .full-post-image {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(45deg, rgba(255, 107, 107, 0.3), rgba(78, 205, 196, 0.3));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+        }
+
+        .modal-post-content {
+            padding: 2rem;
+        }
+    </style>
+
+    <!-- ربط ملفات النظام -->
+    <script type="module">
+      import { API_ENDPOINTS } from './config.js';
+      window.API_ENDPOINTS = API_ENDPOINTS;
+    </script>
+    <script src="shared.js"></script>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    
+    <!-- شريط التنقل -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo" data-ar="🎨 فنان" data-en="🎨 Fnnan">🎨 فنان</a>
+            
+            <ul class="nav-links">
+                <li><a href="index.html" data-ar="الرئيسية" data-en="Home">الرئيسية</a></li>
+                <li><a href="posts.html" class="active" data-ar="المنشورات" data-en="Posts">المنشورات</a></li>
+                <li><a href="artists.html" data-ar="الفنانون" data-en="Artists">الفنانون</a></li>
+                <li><a href="events.html" data-ar="الأحداث" data-en="Events">الأحداث</a></li>
+                <li><a href="gallery.html" data-ar="المعرض" data-en="Gallery">المعرض</a></li>
+            </ul>
+            
+            <div class="search-container">
+                <input type="text" class="search-input" data-placeholder-ar="ابحث في الأعمال الفنية..." data-placeholder-en="Search artworks..." placeholder="ابحث في الأعمال الفنية..." id="searchInput">
+                <span class="search-icon">🔍</span>
+            </div>
+            
+            <div class="user-actions">
+                <button class="language-toggle" onclick="toggleLanguage()" id="langBtn">English</button>
+                <button class="notification-btn">
+                    🔔
+                    <span class="notification-badge">3</span>
+                </button>
+                <div class="user-avatar" id="navAvatar">👤</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content">
+        <!-- رأس الصفحة -->
+        <div class="page-header">
+            <h1 data-ar="اكتشف الأعمال الفنية" data-en="Discover Artworks">اكتشف الأعمال الفنية</h1>
+            <p data-ar="استكشف مجموعة متنوعة من الأعمال الفنية الرائعة من فنانين موهوبين حول العالم" data-en="Explore a diverse collection of amazing artworks from talented artists around the world">استكشف مجموعة متنوعة من الأعمال الفنية الرائعة من فنانين موهوبين حول العالم</p>
+        </div>
+
+        <!-- شريط التصفية -->
+        <div class="filter-bar">
+            <div class="filter-section">
+                <span class="filter-label" data-ar="نوع الفن:" data-en="Art Type:">نوع الفن:</span>
+                <div class="filter-tags">
+                    <button class="filter-tag active" onclick="filterPosts('all')" data-ar="الكل" data-en="All">الكل</button>
+                    <button class="filter-tag" onclick="filterPosts('painting')" data-ar="رسم" data-en="Painting">رسم</button>
+                    <button class="filter-tag" onclick="filterPosts('digital')" data-ar="فن رقمي" data-en="Digital">فن رقمي</button>
+                    <button class="filter-tag" onclick="filterPosts('photography')" data-ar="تصوير" data-en="Photography">تصوير</button>
+                    <button class="filter-tag" onclick="filterPosts('design')" data-ar="تصميم" data-en="Design">تصميم</button>
+                    <button class="filter-tag" onclick="filterPosts('calligraphy')" data-ar="خط عربي" data-en="Calligraphy">خط عربي</button>
+                    <button class="filter-tag" onclick="filterPosts('sculpture')" data-ar="نحت" data-en="Sculpture">نحت</button>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <span class="filter-label" data-ar="ترتيب:" data-en="Sort by:">ترتيب:</span>
+                <select class="sort-select" onchange="sortPosts(this.value)">
+                    <option value="newest" data-ar="الأحدث" data-en="Newest">الأحدث</option>
+                    <option value="popular" data-ar="الأكثر شعبية" data-en="Most Popular">الأكثر شعبية</option>
+                    <option value="liked" data-ar="الأكثر إعجاباً" data-en="Most Liked">الأكثر إعجاباً</option>
+                    <option value="commented" data-ar="الأكثر تعليقاً" data-en="Most Commented">الأكثر تعليقاً</option>
+                </select>
+            </div>
+
+            <a href="profile.html" class="create-post-btn" data-ar="+ إنشاء منشور" data-en="+ Create Post">
+                <span>✨</span>
+                <span data-ar="إنشاء منشور" data-en="Create Post">إنشاء منشور</span>
+            </a>
+        </div>
+
+        <!-- شبكة المنشورات -->
+        <div class="posts-container" id="postsContainer">
+            <!-- سيتم تعبئتها بالجافا سكريبت -->
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                <p data-ar="جاري تحميل المنشورات..." data-en="Loading posts...">جاري تحميل المنشورات...</p>
+            </div>
+        </div>
+
+        <!-- تحميل المزيد -->
+        <div class="load-more">
+            <button class="load-more-btn" onclick="loadMorePosts()" data-ar="تحميل المزيد" data-en="Load More">تحميل المزيد</button>
+        </div>
+    </main>
+
+    <!-- نافذة عرض المنشور -->
+    <div class="post-modal" id="postModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-ar="تفاصيل المنشور" data-en="Post Details">تفاصيل المنشور</h3>
+                <button class="modal-close" onclick="closePostModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="full-post-image" id="modalImage">🎨</div>
+                <div class="modal-post-content">
+                    <h3 id="modalTitle">عنوان العمل</h3>
+                    <p id="modalDescription">وصف العمل الفني</p>
+                    <div id="modalTags"></div>
+                    <div class="post-actions">
+                        <div class="action-buttons">
+                            <button class="action-btn" onclick="toggleLikeModal()">
+                                <span>❤️</span>
+                                <span id="modalLikes">0</span>
+                            </button>
+                            <button class="action-btn" onclick="focusCommentInput()">
+                                <span>💬</span>
+                                <span id="modalComments">0</span>
+                            </button>
+                            <button class="action-btn">
+                                <span>🔄</span>
+                                <span>12</span>
+                            </button>
+                            <button class="action-btn" onclick="bookmarkPost(0, event)">
+                                <span>🔖</span>
+                            </button>
+                        </div>
+                        <div class="post-stats" id="modalViews">2.1k مشاهدة</div>
+                    </div>
+                    <div style="margin-top: 1.5rem;">
+                        <textarea placeholder="اكتب تعليقك..." style="width:100%;padding:1rem;border-radius:10px;border:none;resize:vertical;min-height:80px;"></textarea>
+                        <button class="btn-primary" style="margin-top:0.5rem;">أضف تعليق</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isArabic = true;
+        let allPosts = [];
+        let currentPage = 1;
+        const postsPerPage = 6;
+
+        // تحديث شريط التنقل
+        function updateUserNav() {
+            const nav = document.getElementById('userNav');
+            const navAvatar = document.getElementById('navAvatar');
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (user) {
+                navAvatar.textContent = user.name.charAt(0).toUpperCase();
+            } else {
+                navAvatar.textContent = '👤';
+            }
+        }
+
+        // تحميل المنشورات من الخادم
+        async function loadPosts() {
+            try {
+                const response = await fetch(API_ENDPOINTS.users);
+                const artists = await response.json();
+                
+                allPosts = [];
+                let postId = 1;
+                
+                artists.forEach(artist => {
+                    // أضف منشوراً لكل فنان
+                    allPosts.push({
+                        id: postId++,
+                        artistName: artist.name,
+                        artistAvatar: artist.avatar || 'https://via.placeholder.com/150',
+                        title: `${artist.name} يشارك عملاً جديداً`,
+                        description: `عمل فني في مجال ${artist.artType} من ${artist.name}`,
+                        category: mapArtTypeToCategory(artist.artType),
+                        time: 'منذ 3 ساعات',
+                        image: getRandomArtImage(),
+                        likes: Math.floor(Math.random() * 100),
+                        comments: Math.floor(Math.random() * 20),
+                        views: Math.floor(Math.random() * 1000) + 1000,
+                        tags: [artist.artType, 'فن', 'إبداع']
+                    });
+                });
+
+                displayPosts();
+            } catch (error) {
+                console.error('فشل تحميل المنشورات:', error);
+                document.getElementById('postsContainer').innerHTML = `
+                    <p style="grid-column:1/-1;text-align:center;color:#ccc;">فشل تحميل المنشورات</p>
+                `;
+            }
+        }
+
+        // ربط نوع الفن بالفئة
+        function mapArtTypeToCategory(artType) {
+            const map = {
+                'رسم': 'painting',
+                'تصميم': 'design',
+                'تصوير': 'photography',
+                'فن رقمي': 'digital',
+                'كتابة': 'writing',
+                'شعر': 'poetry',
+                'موسيقى': 'music'
+            };
+            return map[artType] || 'digital';
+        }
+
+        // صورة عشوائية
+        function getRandomArtImage() {
+            const images = [
+                'https://source.unsplash.com/random/800x600/?painting',
+                'https://source.unsplash.com/random/800x600/?digital-art',
+                'https://source.unsplash.com/random/800x600/?photography',
+                'https://source.unsplash.com/random/800x600/?design'
+            ];
+            return images[Math.floor(Math.random() * images.length)];
+        }
+
+        // عرض المنشورات
+        function displayPosts() {
+            const container = document.getElementById('postsContainer');
+            container.innerHTML = '';
+            
+            const start = (currentPage - 1) * postsPerPage;
+            const end = start + postsPerPage;
+            const postsToDisplay = allPosts.slice(start, end);
+
+            if (postsToDisplay.length === 0) {
+                container.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#ccc;">لا توجد منشورات بعد</p>';
+                return;
+            }
+
+            postsToDisplay.forEach(post => {
+                const card = document.createElement('div');
+                card.className = 'post-card';
+                card.setAttribute('data-category', post.category);
+                card.onclick = () => openPostModal(post.id);
+                card.innerHTML = `
+                    <div class="post-header">
+                        <div class="artist-avatar" style="background-image:url(${post.artistAvatar});background-size:cover;background-position:center;"></div>
+                        <div class="artist-info">
+                            <div class="artist-name">${post.artistName}</div>
+                            <div class="post-time">${post.time}</div>
+                        </div>
+                        <button class="post-menu-btn">⋯</button>
+                    </div>
+                    
+                    <div class="post-image" style="background-image:url(${post.image});background-size:cover;background-position:center;">
+                        <div class="artwork-badge">${post.category}</div>
+                    </div>
+                    
+                    <div class="post-content">
+                        <h3 class="post-title">${post.title}</h3>
+                        <p class="post-description">${post.description}</p>
+                        
+                        <div class="post-tags">
+                            ${post.tags.map(tag => `<span class="post-tag">${tag}</span>`).join('')}
+                        </div>
+                        
+                        <div class="post-actions">
+                            <div class="action-buttons">
+                                <button class="action-btn" onclick="toggleLike(${post.id}, event)">
+                                    <span>❤️</span>
+                                    <span>${post.likes}</span>
+                                </button>
+                                <button class="action-btn" onclick="openComments(${post.id}, event)">
+                                    <span>💬</span>
+                                    <span>${post.comments}</span>
+                                </button>
+                                <button class="action-btn" onclick="sharePost(${post.id}, event)">
+                                    <span>🔄</span>
+                                    <span>12</span>
+                                </button>
+                                <button class="action-btn" onclick="bookmarkPost(${post.id}, event)">
+                                    <span>🔖</span>
+                                </button>
+                            </div>
+                            <div class="post-stats">${post.views} مشاهدة</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // تصفية المنشورات
+        function filterPosts(category) {
+            const cards = document.querySelectorAll('.post-card');
+            cards.forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // تحديث علامة التبويب النشطة
+            document.querySelectorAll('.filter-tag').forEach(tag => {
+                tag.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // ترتيب المنشورات
+        function sortPosts(sortBy) {
+            switch(sortBy) {
+                case 'newest':
+                    allPosts.sort((a, b) => b.id - a.id);
+                    break;
+                case 'popular':
+                    allPosts.sort((a, b) => b.views - a.views);
+                    break;
+                case 'liked':
+                    allPosts.sort((a, b) => b.likes - a.likes);
+                    break;
+                case 'commented':
+                    allPosts.sort((a, b) => b.comments - a.comments);
+                    break;
+            }
+            displayPosts();
+        }
+
+        // تحميل المزيد
+        function loadMorePosts() {
+            currentPage++;
+            const start = (currentPage - 1) * postsPerPage;
+            const end = start + postsPerPage;
+            const newPosts = allPosts.slice(start, end);
+
+            if (newPosts.length === 0) {
+                alert(isArabic ? 'لا توجد مزيد من المنشورات' : 'No more posts to load');
+                currentPage--;
+                return;
+            }
+
+            const container = document.getElementById('postsContainer');
+            newPosts.forEach(post => {
+                const card = document.createElement('div');
+                card.className = 'post-card';
+                card.setAttribute('data-category', post.category);
+                card.innerHTML = `
+                    <div class="post-header">
+                        <div class="artist-avatar" style="background-image:url(${post.artistAvatar});background-size:cover;background-position:center;"></div>
+                        <div class="artist-info">
+                            <div class="artist-name">${post.artistName}</div>
+                            <div class="post-time">${post.time}</div>
+                        </div>
+                        <button class="post-menu-btn">⋯</button>
+                    </div>
+                    
+                    <div class="post-image" style="background-image:url(${post.image});background-size:cover;background-position:center;">
+                        <div class="artwork-badge">${post.category}</div>
+                    </div>
+                    
+                    <div class="post-content">
+                        <h3 class="post-title">${post.title}</h3>
+                        <p class="post-description">${post.description}</p>
+                        
+                        <div class="post-tags">
+                            ${post.tags.map(tag => `<span class="post-tag">${tag}</span>`).join('')}
+                        </div>
+                        
+                        <div class="post-actions">
+                            <div class="action-buttons">
+                                <button class="action-btn" onclick="toggleLike(${post.id}, event)">
+                                    <span>❤️</span>
+                                    <span>${post.likes}</span>
+                                </button>
+                                <button class="action-btn" onclick="openComments(${post.id}, event)">
+                                    <span>💬</span>
+                                    <span>${post.comments}</span>
+                                </button>
+                                <button class="action-btn" onclick="sharePost(${post.id}, event)">
+                                    <span>🔄</span>
+                                    <span>12</span>
+                                </button>
+                                <button class="action-btn" onclick="bookmarkPost(${post.id}, event)">
+                                    <span>🔖</span>
+                                </button>
+                            </div>
+                            <div class="post-stats">${post.views} مشاهدة</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // تفاعل مع الإعجاب
+        function toggleLike(postId, event) {
+            event.stopPropagation();
+            const button = event.target.closest('.action-btn');
+            const span = button.querySelector('span:last-child');
+            let likes = parseInt(span.textContent);
+            
+            if (button.classList.contains('liked')) {
+                button.classList.remove('liked');
+                span.textContent = --likes;
+            } else {
+                button.classList.add('liked');
+                span.textContent = ++likes;
+            }
+        }
+
+        // حفظ في المفضلة
+        function bookmarkPost(postId, event) {
+            event.stopPropagation();
+            const button = event.target.closest('.action-btn');
+            button.classList.toggle('bookmarked');
+        }
+
+        // فتح نافذة المنشور
+        function openPostModal(postId) {
+            const post = allPosts.find(p => p.id === postId);
+            if (!post) return;
+
+            document.getElementById('modalTitle').textContent = post.title;
+            document.getElementById('modalDescription').textContent = post.description;
+            document.getElementById('modalImage').style.backgroundImage = `url(${post.image})`;
+            document.getElementById('modalImage').style.backgroundSize = 'cover';
+            document.getElementById('modalImage').style.backgroundPosition = 'center';
+            document.getElementById('modalLikes').textContent = post.likes;
+            document.getElementById('modalComments').textContent = post.comments;
+            document.getElementById('modalViews').textContent = `${post.views} مشاهدة`;
+
+            const tagsContainer = document.getElementById('modalTags');
+            tagsContainer.innerHTML = '';
+            post.tags.forEach(tag => {
+                const tagSpan = document.createElement('span');
+                tagSpan.className = 'post-tag';
+                tagSpan.textContent = tag;
+                tagsContainer.appendChild(tagSpan);
+            });
+
+            document.getElementById('postModal').style.display = 'block';
+        }
+
+        function closePostModal() {
+            document.getElementById('postModal').style.display = 'none';
+        }
+
+        // ترجمة الصفحة
+        function toggleLanguage() {
+            isArabic = !isArabic;
+            const elements = document.querySelectorAll('[data-ar][data-en]');
+            const placeholders = document.querySelectorAll('[data-placeholder-ar][data-placeholder-en]');
+            const langBtn = document.getElementById('langBtn');
+            const html = document.documentElement;
+            
+            if (isArabic) {
+                elements.forEach(el => {
+                    el.textContent = el.getAttribute('data-ar');
+                });
+                placeholders.forEach(el => {
+                    el.placeholder = el.getAttribute('data-placeholder-ar');
+                });
+                langBtn.textContent = 'English';
+                html.setAttribute('lang', 'ar');
+                html.setAttribute('dir', 'rtl');
+            } else {
+                elements.forEach(el => {
+                    el.textContent = el.getAttribute('data-en');
+                });
+                placeholders.forEach(el => {
+                    el.placeholder = el.getAttribute('data-placeholder-en');
+                });
+                langBtn.textContent = 'العربية';
+                html.setAttribute('lang', 'en');
+                html.setAttribute('dir', 'ltr');
+            }
+        }
+
+        // عند التحميل
+        document.addEventListener('DOMContentLoaded', () => {
+            updateUserNav();
+            loadPosts();
+        });
+    </script>
+</body>
+</html>

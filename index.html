@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فنان - منصة الفن والإبداع</title>
+
+  <!-- ربط ملفات النظام -->
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#6a1b9a">
+
+  <!-- تضمين CSS الجميل داخل style.css لاحقاً -->
+  <style>
+    /* خلفية متحركة */
+    .bg-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .bg-animation::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                  radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                  radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+      animation: float 15s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      33% { transform: translate(30px, -30px) rotate(120deg); }
+      66% { transform: translate(-20px, 20px) rotate(240deg); }
+    }
+
+    /* شريط التنقل */
+    .navbar {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 1rem 0;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2rem;
+    }
+
+    .logo {
+      font-size: 2rem;
+      font-weight: bold;
+      color: white;
+      text-decoration: none;
+      background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      padding: 0.5rem 1rem;
+      border-radius: 25px;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .auth-buttons {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .btn {
+      padding: 0.7rem 1.5rem;
+      border-radius: 25px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      border: none;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: white;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+
+    /* القسم الرئيسي */
+    .hero {
+      margin-top: 80px;
+      padding: 4rem 2rem;
+      text-align: center;
+      color: white;
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .hero h1 {
+      font-size: 3.5rem;
+      font-weight: bold;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradient 3s ease-in-out infinite;
+    }
+
+    @keyframes gradient {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .hero p {
+      font-size: 1.3rem;
+      margin-bottom: 2.5rem;
+      opacity: 0.9;
+      line-height: 1.6;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-large {
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+    }
+
+    /* قسم الميزات */
+    .features {
+      padding: 5rem 2rem;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+    }
+
+    .features-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .features h2 {
+      text-align: center;
+      color: white;
+      font-size: 2.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px);
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .feature-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .feature-card h3 {
+      color: white;
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+    }
+
+    .feature-card p {
+      color: rgba(255, 255, 255, 0.8);
+      line-height: 1.6;
+    }
+
+    /* قسم الأحداث */
+    .events {
+      padding: 5rem 2rem;
+    }
+
+    .events-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .events h2 {
+      color: white;
+      font-size: 2.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .events p {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 1.2rem;
+      margin-bottom: 3rem;
+    }
+
+    .event-card {
+      background: linear-gradient(135deg, rgba(255, 107, 107, 0.2), rgba(78, 205, 196, 0.2));
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      transition: all 0.3s ease;
+    }
+
+    .event-card:hover {
+      transform: scale(1.02);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .event-date {
+      color: #4ecdc4;
+      font-weight: bold;
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .event-title {
+      color: white;
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .event-description {
+      color: rgba(255, 255, 255, 0.8);
+      line-height: 1.6;
+    }
+
+    /* الذيل */
+    .footer {
+      background: rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(20px);
+      padding: 3rem 2rem 2rem;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .social-links {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .social-links a {
+      color: white;
+      font-size: 1.5rem;
+      transition: all 0.3s ease;
+      padding: 0.5rem;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .social-links a:hover {
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* استجابة للأجهزة المحمولة */
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+      
+      .hero h1 {
+        font-size: 2.5rem;
+      }
+      
+      .hero p {
+        font-size: 1.1rem;
+      }
+      
+      .hero-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .language-toggle {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .language-toggle:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+  </style>
+
+  <!-- ربط ملفات النظام -->
+  <script type="module">
+    import { API_ENDPOINTS } from './config.js';
+    window.API_ENDPOINTS = API_ENDPOINTS;
+  </script>
+  <script src="shared.js"></script>
+</head>
+<body>
+  <div class="bg-animation"></div>
+
+  <!-- شريط التنقل -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo" data-ar="🎨 فنان" data-en="🎨 Fnnan">🎨 فنان</a>
+      
+      <ul class="nav-links">
+        <li><a href="index.html" data-ar="الرئيسية" data-en="Home">الرئيسية</a></li>
+        <li><a href="artists.html" data-ar="الفنانون" data-en="Artists">الفنانون</a></li>
+        <li><a href="profile.html" data-ar="ملفي" data-en="My Profile">ملفي</a></li>
+      </ul>
+      
+      <div class="auth-buttons" id="userNav">
+        <!-- سيتم ملؤه تلقائياً بواسطة shared.js -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- القسم الرئيسي -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1 data-ar="اكتشف عالم الفن والإبداع" data-en="Discover the World of Art & Creativity">اكتشف عالم الفن والإبداع</h1>
+      <p data-ar="منصة فنان هي المكان الذي يلتقي فيه الفنانون والمبدعون لمشاركة أعمالهم الفنية والتواصل مع مجتمع يقدر الجمال والإبداع" data-en="Fnnan is where artists and creatives come together to share their artwork and connect with a community that appreciates beauty and creativity">منصة فنان هي المكان الذي يلتقي فيه الفنانون والمبدعون لمشاركة أعمالهم الفنية والتواصل مع مجتمع يقدر الجمال والإبداع</p>
+      <div class="hero-buttons">
+        <a href="register.html" class="btn btn-primary btn-large" data-ar="ابدأ رحلتك الفنية" data-en="Start Your Artistic Journey">ابدأ رحلتك الفنية</a>
+        <a href="artists.html" class="btn btn-outline btn-large" data-ar="استكشف الأعمال" data-en="Explore Artworks">استكشف الأعمال</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- قسم الميزات -->
+  <section class="features">
+    <div class="features-container">
+      <h2 data-ar="لماذا تختار فنان؟" data-en="Why Choose Fnnan?">لماذا تختار فنان؟</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🎨</div>
+          <h3 data-ar="مشاركة الأعمال الفنية" data-en="Share Your Artwork">مشاركة الأعمال الفنية</h3>
+          <p data-ar="شارك رسوماتك، لوحاتك، قصائدك، وجميع أشكال الفن مع مجتمع يقدر الإبداع" data-en="Share your drawings, paintings, poems, and all forms of art with a community that appreciates creativity">شارك رسوماتك، لوحاتك، قصائدك، وجميع أشكال الفن مع مجتمع يقدر الإبداع</p>
+        </div>
+        
+        <div class="feature-card">
+          <div class="feature-icon">🎭</div>
+          <h3 data-ar="أحداث شهرية مميزة" data-en="Special Monthly Events">أحداث شهرية مميزة</h3>
+          <p data-ar="شارك في فعالياتنا الشهرية وورش العمل الفنية والمعارض الافتراضية" data-en="Participate in our monthly events, art workshops, and virtual exhibitions">شارك في فعالياتنا الشهرية وورش العمل الفنية والمعارض الافتراضية</p>
+        </div>
+        
+        <div class="feature-card">
+          <div class="feature-icon">🧠</div>
+          <h3 data-ar="خدمات الصحة النفسية" data-en="Mental Health Services">خدمات الصحة النفسية</h3>
+          <p data-ar="جلسات استماع، شرح عن الفن، وعلاج نفسي متخصص للفنانين والمبدعين" data-en="Listening sessions, art explanations, and specialized psychological therapy for artists and creatives">جلسات استماع، شرح عن الفن، وعلاج نفسي متخصص للفنانين والمبدعين</p>
+        </div>
+        
+        <div class="feature-card">
+          <div class="feature-icon">👥</div>
+          <h3 data-ar="مجتمع إبداعي" data-en="Creative Community">مجتمع إبداعي</h3>
+          <p data-ar="تواصل مع فنانين آخرين، اطلب النصائح، وكون صداقات جديدة في عالم الفن" data-en="Connect with other artists, seek advice, and make new friends in the art world">تواصل مع فنانين آخرين، اطلب النصائح، وكون صداقات جديدة في عالم الفن</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- قسم الأحداث -->
+  <section class="events">
+    <div class="events-container">
+      <h2 data-ar="الأحداث القادمة" data-en="Upcoming Events">الأحداث القادمة</h2>
+      <p data-ar="لا تفوت فعالياتنا الشهرية المثيرة!" data-en="Don't miss our exciting monthly events!">لا تفوت فعالياتنا الشهرية المثيرة!</p>
+      
+      <div class="event-card">
+        <div class="event-date" data-ar="15 سبتمبر 2025" data-en="September 15, 2025">15 سبتمبر 2025</div>
+        <div class="event-title" data-ar="ورشة الرسم الرقمي" data-en="Digital Art Workshop">ورشة الرسم الرقمي</div>
+        <div class="event-description" data-ar="تعلم أساسيات الرسم الرقمي مع أفضل الفنانين في المنطقة" data-en="Learn digital art basics with the best artists in the region">تعلم أساسيات الرسم الرقمي مع أفضل الفنانين في المنطقة</div>
+      </div>
+      
+      <div class="event-card">
+        <div class="event-date" data-ar="22 سبتمبر 2025" data-en="September 22, 2025">22 سبتمبر 2025</div>
+        <div class="event-title" data-ar="أمسية شعرية" data-en="Poetry Evening">أمسية شعرية</div>
+        <div class="event-description" data-ar="انضم إلى أمسية شعرية مميزة مع نخبة من الشعراء والأدباء" data-en="Join a special poetry evening with elite poets and writers">انضم إلى أمسية شعرية مميزة مع نخبة من الشعراء والأدباء</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- الذيل -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="social-links">
+        <a href="#">📘</a>
+        <a href="#">📷</a>
+        <a href="#">🐦</a>
+        <a href="#">💼</a>
+      </div>
+      <p data-ar="© 2025 فنان - جميع الحقوق محفوظة" data-en="© 2025 Fnnan - All Rights Reserved">© 2025 فنان - جميع الحقوق محفوظة</p>
+    </div>
+  </footer>
+
+  <script>
+    // تحميل حالة المستخدم
+    document.addEventListener('DOMContentLoaded', () => {
+      updateUserNav();
+    });
+
+    // ترجمة الصفحة
+    let isArabic = true;
+
+    function toggleLanguage() {
+      isArabic = !isArabic;
+      const elements = document.querySelectorAll('[data-ar][data-en]');
+      const langBtn = document.getElementById('langBtn');
+      const html = document.documentElement;
+      
+      if (isArabic) {
+        elements.forEach(el => {
+          el.textContent = el.getAttribute('data-ar');
+        });
+        langBtn.textContent = 'English';
+        html.setAttribute('lang', 'ar');
+        html.setAttribute('dir', 'rtl');
+      } else {
+        elements.forEach(el => {
+          el.textContent = el.getAttribute('data-en');
+        });
+        langBtn.textContent = 'العربية';
+        html.setAttribute('lang', 'en');
+        html.setAttribute('dir', 'ltr');
+      }
+    }
+
+    // تأثير التمرير على شريط التنقل
+    window.addEventListener('scroll', () => {
+      const navbar = document.querySelector('.navbar');
+      if (window.scrollY > 50) {
+        navbar.style.background = 'rgba(0, 0, 0, 0.3)';
+      } else {
+        navbar.style.background = 'rgba(255, 255, 255, 0.1)';
+      }
+    });
+
+    // تأثير الكارتات عند التمرير
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.transform = 'translateY(0)';
+          entry.target.style.opacity = '1';
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.feature-card, .event-card').forEach(card => {
+      card.style.transform = 'translateY(50px)';
+      card.style.opacity = '0';
+      card.style.transition = 'all 0.6s ease';
+      observer.observe(card);
+    });
+  </script>
+</body>
+</html>

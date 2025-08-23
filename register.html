@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التسجيل - منصة فنان</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* خلفية متحركة */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            animation: float 15s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        .register-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            animation: slideIn 0.8s ease-out;
+            margin: 2rem;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            color: white;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .input-container {
+            position: relative;
+        }
+
+        input[type="text"], 
+        input[type="email"], 
+        input[type="password"], 
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #4ecdc4;
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        select option {
+            background: #333;
+            color: white;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .password-strength {
+            margin-top: 0.5rem;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .strength-weak { background: #ff6b6b; width: 25%; }
+        .strength-medium { background: #feca57; width: 50%; }
+        .strength-good { background: #48dbfb; width: 75%; }
+        .strength-strong { background: #1dd1a1; width: 100%; }
+
+        .strength-text {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            transform: scale(1.2);
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: rgba(255, 255, 255, 0.9);
+            cursor: pointer;
+        }
+
+        .checkbox-group a {
+            color: #4ecdc4;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .checkbox-group a:hover {
+            color: #ff6b6b;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 2rem 0;
+            position: relative;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.2);
+            z-index: 1;
+        }
+
+        .divider span {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 0 1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .social-login {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .social-btn {
+            flex: 1;
+            padding: 0.8rem;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .social-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 2rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .login-link a {
+            color: #4ecdc4;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .login-link a:hover {
+            color: #ff6b6b;
+        }
+
+        .language-toggle {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .language-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .success-message {
+            background: rgba(29, 209, 161, 0.2);
+            border: 1px solid rgba(29, 209, 161, 0.3);
+            color: #1dd1a1;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            text-align: center;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .register-container {
+                padding: 2rem;
+                margin: 1rem;
+                border-radius: 20px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .social-login {
+                flex-direction: column;
+            }
+            
+            .language-toggle,
+            .back-btn {
+                position: absolute;
+                top: 1rem;
+            }
+            
+            .language-toggle {
+                left: 1rem;
+            }
+            
+            .back-btn {
+                right: 1rem;
+            }
+        }
+    </style>
+
+    <!-- ربط ملفات النظام -->
+    <script type="module">
+      import { API_ENDPOINTS } from './config.js';
+      window.API_ENDPOINTS = API_ENDPOINTS;
+    </script>
+    <script src="shared.js"></script>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    
+    <button class="language-toggle" onclick="toggleLanguage()" id="langBtn">English</button>
+    <a href="index.html" class="back-btn" data-ar="← العودة للرئيسية" data-en="← Back to Home">← العودة للرئيسية</a>
+    
+    <div class="register-container">
+        <div class="logo">
+            <h1 data-ar="🎨 فنان" data-en="🎨 Fnnan">🎨 فنان</h1>
+            <p data-ar="انضم إلى مجتمع الفنانين والمبدعين" data-en="Join the community of artists and creatives">انضم إلى مجتمع الفنانين والمبدعين</p>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            <span data-ar="تم إنشاء حسابك بنجاح! سيتم توجيهك لتسجيل الدخول..." data-en="Account created successfully! Redirecting to login...">تم إنشاء حسابك بنجاح! سيتم توجيهك لتسجيل الدخول...</span>
+        </div>
+
+        <form id="registerForm" onsubmit="handleRegister(event)">
+            <div class="form-row">
+                <div class="form-group">
+                    <label data-ar="الاسم الأول" data-en="First Name">الاسم الأول</label>
+                    <input type="text" id="firstName" name="firstName" data-placeholder-ar="أدخل اسمك الأول" data-placeholder-en="Enter your first name" placeholder="أدخل اسمك الأول" required>
+                    <div class="error-message" id="firstNameError"></div>
+                </div>
+                <div class="form-group">
+                    <label data-ar="الاسم الأخير" data-en="Last Name">الاسم الأخير</label>
+                    <input type="text" id="lastName" name="lastName" data-placeholder-ar="أدخل اسمك الأخير" data-placeholder-en="Enter your last name" placeholder="أدخل اسمك الأخير" required>
+                    <div class="error-message" id="lastNameError"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label data-ar="اسم المستخدم" data-en="Username">اسم المستخدم</label>
+                <input type="text" id="username" name="username" data-placeholder-ar="اختر اسم مستخدم فريد" data-placeholder-en="Choose a unique username" placeholder="اختر اسم مستخدم فريد" required>
+                <div class="error-message" id="usernameError"></div>
+            </div>
+
+            <div class="form-group">
+                <label data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</label>
+                <input type="email" id="email" name="email" data-placeholder-ar="أدخل بريدك الإلكتروني" data-placeholder-en="Enter your email" placeholder="أدخل بريدك الإلكتروني" required>
+                <div class="error-message" id="emailError"></div>
+            </div>
+
+            <div class="form-group">
+                <label data-ar="كلمة المرور" data-en="Password">كلمة المرور</label>
+                <input type="password" id="password" name="password" data-placeholder-ar="أدخل كلمة مرور قوية" data-placeholder-en="Enter a strong password" placeholder="أدخل كلمة مرور قوية" required oninput="checkPasswordStrength()">
+                <div class="password-strength">
+                    <div class="strength-bar" id="strengthBar"></div>
+                </div>
+                <div class="strength-text" id="strengthText"></div>
+                <div class="error-message" id="passwordError"></div>
+            </div>
+
+            <div class="form-group">
+                <label data-ar="تأكيد كلمة المرور" data-en="Confirm Password">تأكيد كلمة المرور</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" data-placeholder-ar="أعد كتابة كلمة المرور" data-placeholder-en="Re-enter your password" placeholder="أعد كتابة كلمة المرور" required oninput="checkPasswordMatch()">
+                <div class="error-message" id="confirmPasswordError"></div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label data-ar="تاريخ الميلاد" data-en="Date of Birth">تاريخ الميلاد</label>
+                    <input type="date" id="birthDate" name="birthDate" required>
+                    <div class="error-message" id="birthDateError"></div>
+                </div>
+                <div class="form-group">
+                    <label data-ar="الجنس" data-en="Gender">الجنس</label>
+                    <select id="gender" name="gender" required>
+                        <option value="" data-ar="اختر الجنس" data-en="Select Gender">اختر الجنس</option>
+                        <option value="male" data-ar="ذكر" data-en="Male">ذكر</option>
+                        <option value="female" data-ar="أنثى" data-en="Female">أنثى</option>
+                        <option value="other" data-ar="آخر" data-en="Other">آخر</option>
+                    </select>
+                    <div class="error-message" id="genderError"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label data-ar="نوع الفن المفضل" data-en="Preferred Art Type">نوع الفن المفضل</label>
+                <select id="artType" name="artType" required>
+                    <option value="" data-ar="اختر نوع الفن" data-en="Select Art Type">اختر نوع الفن</option>
+                    <option value="painting" data-ar="الرسم والتصوير" data-en="Painting">الرسم والتصوير</option>
+                    <option value="writing" data-ar="الكتابة والأدب" data-en="Writing & Literature">الكتابة والأدب</option>
+                    <option value="poetry" data-ar="الشعر" data-en="Poetry">الشعر</option>
+                    <option value="photography" data-ar="التصوير الفوتوغرافي" data-en="Photography">التصوير الفوتوغرافي</option>
+                    <option value="music" data-ar="الموسيقى والعزف" data-en="Music">الموسيقى والعزف</option>
+                    <option value="digital" data-ar="الفن الرقمي" data-en="Digital Art">الفن الرقمي</option>
+                    <option value="crafts" data-ar="الحرف اليدوية" data-en="Crafts">الحرف اليدوية</option>
+                    <option value="other" data-ar="أخرى" data-en="Other">أخرى</option>
+                </select>
+                <div class="error-message" id="artTypeError"></div>
+            </div>
+
+            <div class="form-group">
+                <label data-ar="نبذة عنك (اختياري)" data-en="About You (Optional)">نبذة عنك (اختياري)</label>
+                <textarea id="bio" name="bio" data-placeholder-ar="أخبرنا عن نفسك وشغفك بالفن..." data-placeholder-en="Tell us about yourself and your passion for art..." placeholder="أخبرنا عن نفسك وشغفك بالفن..."></textarea>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="terms" name="terms" required>
+                <label for="terms">
+                    <span data-ar="أوافق على " data-en="I agree to the ">أوافق على </span>
+                    <a href="#" data-ar="الشروط والأحكام" data-en="Terms and Conditions">الشروط والأحكام</a>
+                    <span data-ar=" و" data-en=" and "> و</span>
+                    <a href="#" data-ar="سياسة الخصوصية" data-en="Privacy Policy">سياسة الخصوصية</a>
+                </label>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="newsletter" name="newsletter">
+                <label for="newsletter" data-ar="أريد استلام النشرة الإخبارية والتحديثات" data-en="I want to receive newsletter and updates">أريد استلام النشرة الإخبارية والتحديثات</label>
+            </div>
+
+            <button type="submit" class="btn" id="registerBtn" data-ar="إنشاء حساب" data-en="Create Account">إنشاء حساب</button>
+        </form>
+
+        <div class="divider">
+            <span data-ar="أو" data-en="or">أو</span>
+        </div>
+
+        <div class="social-login">
+            <a href="#" class="social-btn">
+                <span>📘</span>
+                <span data-ar="فيسبوك" data-en="Facebook">فيسبوك</span>
+            </a>
+            <a href="#" class="social-btn">
+                <span>🔍</span>
+                <span data-ar="جوجل" data-en="Google">جوجل</span>
+            </a>
+        </div>
+
+        <div class="login-link">
+            <span data-ar="لديك حساب بالفعل؟" data-en="Already have an account?">لديك حساب بالفعل؟</span>
+            <a href="login.html" data-ar="سجل دخولك هنا" data-en="Login here">سجل دخولك هنا</a>
+        </div>
+    </div>
+
+    <script>
+        let isArabic = true;
+
+        function toggleLanguage() {
+            isArabic = !isArabic;
+            const elements = document.querySelectorAll('[data-ar][data-en]');
+            const placeholders = document.querySelectorAll('[data-placeholder-ar][data-placeholder-en]');
+            const langBtn = document.getElementById('langBtn');
+            const html = document.documentElement;
+            
+            if (isArabic) {
+                elements.forEach(el => {
+                    if (el.tagName === 'OPTION' && el.getAttribute('data-ar')) {
+                        el.textContent = el.getAttribute('data-ar');
+                    } else if (el.getAttribute('data-ar')) {
+                        el.textContent = el.getAttribute('data-ar');
+                    }
+                });
+                placeholders.forEach(el => {
+                    el.placeholder = el.getAttribute('data-placeholder-ar');
+                });
+                langBtn.textContent = 'English';
+                html.setAttribute('lang', 'ar');
+                html.setAttribute('dir', 'rtl');
+            } else {
+                elements.forEach(el => {
+                    if (el.tagName === 'OPTION' && el.getAttribute('data-en')) {
+                        el.textContent = el.getAttribute('data-en');
+                    } else if (el.getAttribute('data-en')) {
+                        el.textContent = el.getAttribute('data-en');
+                    }
+                });
+                placeholders.forEach(el => {
+                    el.placeholder = el.getAttribute('data-placeholder-en');
+                });
+                langBtn.textContent = 'العربية';
+                html.setAttribute('lang', 'en');
+                html.setAttribute('dir', 'ltr');
+            }
+            
+            updateStrengthText();
+        }
+
+        function checkPasswordStrength() {
+            const password = document.getElementById('password').value;
+            const strengthBar = document.getElementById('strengthBar');
+            const strengthText = document.getElementById('strengthText');
+            
+            let strength = 0;
+            let strengthLevel = '';
+            
+            if (password.length >= 8) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+            
+            strengthBar.className = 'strength-bar';
+            
+            if (strength <= 2) {
+                strengthBar.classList.add('strength-weak');
+                strengthLevel = isArabic ? 'ضعيفة' : 'Weak';
+            } else if (strength <= 3) {
+                strengthBar.classList.add('strength-medium');
+                strengthLevel = isArabic ? 'متوسطة' : 'Medium';
+            } else if (strength <= 4) {
+                strengthBar.classList.add('strength-good');
+                strengthLevel = isArabic ? 'جيدة' : 'Good';
+            } else {
+                strengthBar.classList.add('strength-strong');
+                strengthLevel = isArabic ? 'قوية جداً' : 'Very Strong';
+            }
+            
+            strengthText.textContent = isArabic ? `قوة كلمة المرور: ${strengthLevel}` : `Password strength: ${strengthLevel}`;
+        }
+
+        function updateStrengthText() {
+            checkPasswordStrength();
+        }
+
+        function checkPasswordMatch() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const errorElement = document.getElementById('confirmPasswordError');
+            
+            if (confirmPassword && password !== confirmPassword) {
+                errorElement.textContent = isArabic ? 'كلمات المرور غير متطابقة' : 'Passwords do not match';
+                errorElement.style.display = 'block';
+            } else {
+                errorElement.style.display = 'none';
+            }
+        }
+
+        async function handleRegister(event) {
+            event.preventDefault();
+            
+            const form = document.getElementById('registerForm');
+            const registerBtn = document.getElementById('registerBtn');
+            const successMessage = document.getElementById('successMessage');
+            
+            // تحقق من صحة البيانات
+            if (!validateForm()) {
+                return;
+            }
+            
+            registerBtn.disabled = true;
+            registerBtn.textContent = isArabic ? 'جاري الإنشاء...' : 'Creating...';
+            
+            try {
+                const formData = new FormData(form);
+                const name = formData.get('firstName') + ' ' + formData.get('lastName');
+                const email = formData.get('email');
+                const password = formData.get('password');
+                const artType = formData.get('artType');
+
+                const response = await fetch(API_ENDPOINTS.register, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, email, password, artType })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    successMessage.style.display = 'block';
+                    form.style.display = 'none';
+                    
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                } else {
+                    throw new Error(result.message || 'Registration failed');
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                alert(isArabic ? 'حدث خطأ أثناء إنشاء الحساب. حاول مرة أخرى.' : 'An error occurred while creating the account. Please try again.');
+            } finally {
+                registerBtn.disabled = false;
+                registerBtn.textContent = isArabic ? 'إنشاء حساب' : 'Create Account';
+            }
+        }
+
+        function validateForm() {
+            let isValid = true;
+            
+            // تحقق من الاسم الأول
+            const firstName = document.getElementById('firstName').value.trim();
+            if (!firstName || firstName.length < 2) {
+                showError('firstNameError', isArabic ? 'الاسم الأول يجب أن يكون حرفين على الأقل' : 'First name must be at least 2 characters');
+                isValid = false;
+            } else {
+                hideError('firstNameError');
+            }
+            
+            // تحقق من اسم المستخدم
+            const username = document.getElementById('username').value.trim();
+            if (!username || username.length < 3) {
+                showError('usernameError', isArabic ? 'اسم المستخدم يجب أن يكون 3 أحرف على الأقل' : 'Username must be at least 3 characters');
+                isValid = false;
+            } else {
+                hideError('usernameError');
+            }
+            
+            // تحقق من البريد الإلكتروني
+            const email = document.getElementById('email').value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!email || !emailRegex.test(email)) {
+                showError('emailError', isArabic ? 'البريد الإلكتروني غير صحيح' : 'Invalid email address');
+                isValid = false;
+            } else {
+                hideError('emailError');
+            }
+            
+            // تحقق من كلمة المرور
+            const password = document.getElementById('password').value;
+            if (!password || password.length < 8) {
+                showError('passwordError', isArabic ? 'كلمة المرور يجب أن تكون 8 أحرف على الأقل' : 'Password must be at least 8 characters');
+                isValid = false;
+            } else {
+                hideError('passwordError');
+            }
+            
+            // تحقق من تطابق كلمة المرور
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            if (password !== confirmPassword) {
+                showError('confirmPasswordError', isArabic ? 'كلمات المرور غير متطابقة' : 'Passwords do not match');
+                isValid = false;
+            } else {
+                hideError('confirmPasswordError');
+            }
+            
+            // تحقق من تاريخ الميلاد
+            const birthDate = document.getElementById('birthDate').value;
+            if (!birthDate) {
+                showError('birthDateError', isArabic ? 'يرجى تحديد تاريخ الميلاد' : 'Please select date of birth');
+                isValid = false;
+            } else {
+                hideError('birthDateError');
+            }
+            
+            // تحقق من الجنس
+            const gender = document.getElementById('gender').value;
+            if (!gender) {
+                showError('genderError', isArabic ? 'يرجى اختيار الجنس' : 'Please select gender');
+                isValid = false;
+            } else {
+                hideError('genderError');
+            }
+            
+            // تحقق من نوع الفن
+            const artType = document.getElementById('artType').value;
+            if (!artType) {
+                showError('artTypeError', isArabic ? 'يرجى اختيار نوع الفن المفضل' : 'Please select preferred art type');
+                isValid = false;
+            } else {
+                hideError('artTypeError');
+            }
+            
+            return isValid;
+        }
+
+        function showError(id, message) {
+            const element = document.getElementById(id);
+            element.textContent = message;
+            element.style.display = 'block';
+        }
+
+        function hideError(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+    </script>
+</body>
+</html>

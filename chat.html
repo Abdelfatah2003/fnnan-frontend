@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المحادثات - منصة فنان</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            overflow: hidden;
+            color: white;
+        }
+
+        /* خلفية متحركة */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            animation: float 15s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        /* شريط التنقل المصغر */
+        .top-bar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .language-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .language-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* تخطيط المحادثة */
+        .chat-container {
+            display: flex;
+            height: calc(100vh - 70px);
+        }
+
+        /* قائمة المحادثات */
+        .conversations-sidebar {
+            width: 350px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .new-chat-btn {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border: none;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .new-chat-btn:hover {
+            transform: rotate(90deg);
+        }
+
+        .search-conversations {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-conversations::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .search-conversations:focus {
+            outline: none;
+            border-color: #4ecdc4;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .conversations-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 0;
+        }
+
+        .conversation-item {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            position: relative;
+        }
+
+        .conversation-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .conversation-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            border-left: 3px solid #4ecdc4;
+        }
+
+        .conversation-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .online-indicator {
+            position: absolute;
+            bottom: 2px;
+            left: 2px;
+            width: 12px;
+            height: 12px;
+            background: #1dd1a1;
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+
+        .conversation-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .conversation-name {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .last-message {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .conversation-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: end;
+            gap: 0.5rem;
+        }
+
+        .message-time {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.8rem;
+        }
+
+        .unread-count {
+            background: #ff6b6b;
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* منطقة المحادثة */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .chat-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .current-chat-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .current-chat-info {
+            flex: 1;
+        }
+
+        .current-chat-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .current-chat-status {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-action-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 0.7rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .chat-action-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* رسائل المحادثة */
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.5rem;
+            max-width: 70%;
+            animation: fadeInUp 0.3s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.sent {
+            align-self: flex-start;
+            flex-direction: row-reverse;
+        }
+
+        .message.received {
+            align-self: flex-end;
+        }
+
+        .message-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .message-content {
+            position: relative;
+        }
+
+        .message-bubble {
+            padding: 1rem 1.5rem;
+            border-radius: 20px;
+            max-width: 100%;
+            word-wrap: break-word;
+            position: relative;
+        }
+
+        .message.sent .message-bubble {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message.received .message-bubble {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 0.3rem;
+            text-align: center;
+        }
+
+        .message.sent .message-time {
+            text-align: left;
+        }
+
+        .message.received .message-time {
+            text-align: right;
+        }
+
+        /* رسائل خاصة */
+        .message-image {
+            max-width: 250px;
+            border-radius: 15px;
+            margin-bottom: 0.5rem;
+        }
+
+        .message-file {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .message-file:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .file-icon {
+            font-size: 2rem;
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .file-size {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.8rem;
+        }
+
+        /* صندوق الرسالة */
+        .message-input-container {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .message-input-box {
+            display: flex;
+            align-items: end;
+            gap: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .message-input-box:focus-within {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .attachment-btn {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .attachment-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .message-input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1rem;
+            resize: none;
+            min-height: 20px;
+            max-height: 120px;
+            outline: none;
+        }
+
+        .message-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .emoji-btn {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .emoji-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .send-btn {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border: none;
+            color: white;
+            padding: 0.8rem;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* مؤشر الكتابة */
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-style: italic;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 2px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { opacity: 0.3; }
+            30% { opacity: 1; }
+        }
+
+        /* حالة فارغة */
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state-title {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.8;
+        }
+
+        .empty-state-description {
+            color: rgba(255, 255, 255, 0.6);
+            max-width: 300px;
+        }
+
+        /* الاستجابة للأجهزة المحمولة */
+        @media (max-width: 768px) {
+            .conversations-sidebar {
+                width: 100%;
+                position: absolute;
+                left: 0;
+                top: 0;
+                height: 100%;
+                z-index: 1000;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .conversations-sidebar.active {
+                transform: translateX(0);
+            }
+
+            .chat-area {
+                width: 100%;
+            }
+
+            .top-bar {
+                padding: 1rem;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+
+            .messages-container {
+                padding: 1rem;
+            }
+
+            .message-input-container {
+                padding: 1rem;
+            }
+
+            .mobile-toggle {
+                display: block;
+                background: rgba(255, 255, 255, 0.1);
+                border: none;
+                color: white;
+                padding: 0.5rem;
+                border-radius: 50%;
+                cursor: pointer;
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .mobile-toggle {
+                display: none;
+            }
+        }
+
+        /* تأثيرات إضافية */
+        .message-reactions {
+            display: flex;
+            gap: 0.3rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .reaction {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.2rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .reaction:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .message-status {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.7rem;
+            margin-top: 0.2rem;
+        }
+
+        .status-sent::after { content: '✓'; }
+        .status-delivered::after { content: '✓✓'; }
+        .status-read::after { content: '✓✓'; color: #4ecdc4; }
+    </style>
+
+    <!-- ربط ملفات النظام -->
+    <script type="module">
+      import { API_ENDPOINTS } from './config.js';
+      window.API_ENDPOINTS = API_ENDPOINTS;
+    </script>
+    <script src="shared.js"></script>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    
+    <!-- الشريط العلوي -->
+    <div class="top-bar">
+        <div class="logo" data-ar="💬 محادثات فنان" data-en="💬 Fnnan Chat">💬 محادثات فنان</div>
+        <div class="top-actions">
+            <button class="mobile-toggle" onclick="toggleSidebar()">☰</button>
+            <button class="language-toggle" onclick="toggleLanguage()" id="langBtn">English</button>
+            <a href="index.html" class="back-btn" data-ar="← العودة" data-en="← Back">
+                <span>←</span>
+                <span data-ar="العودة" data-en="Back">العودة</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- حاوية المحادثة -->
+    <div class="chat-container">
+        <!-- الشريط الجانبي للمحادثات -->
+        <div class="conversations-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-title">
+                    <span data-ar="المحادثات" data-en="Conversations">المحادثات</span>
+                    <button class="new-chat-btn" onclick="startNewChat()" title="محادثة جديدة">+</button>
+                </div>
+                <input type="text" class="search-conversations" data-placeholder-ar="البحث في المحادثات..." data-placeholder-en="Search conversations..." placeholder="البحث في المحادثات..." oninput="searchConversations(this.value)">
+            </div>
+            
+            <div class="conversations-list" id="conversationsList">
+                <!-- سيتم تعبئتها بالجافا سكريبت -->
+            </div>
+        </div>
+
+        <!-- منطقة المحادثة -->
+        <div class="chat-area" id="chatArea">
+            <!-- رأس المحادثة -->
+            <div class="chat-header">
+                <div class="current-chat-avatar">🎨</div>
+                <div class="current-chat-info">
+                    <div class="current-chat-name" data-ar="سارة أحمد" data-en="Sara Ahmed">سارة أحمد</div>
+                    <div class="current-chat-status" data-ar="متصلة الآن" data-en="Online now">متصلة الآن</div>
+                </div>
+                <div class="chat-actions">
+                    <button class="chat-action-btn" title="مكالمة صوتية">📞</button>
+                    <button class="chat-action-btn" title="مكالمة فيديو">📹</button>
+                    <button class="chat-action-btn" title="معلومات المحادثة">ℹ️</button>
+                </div>
+            </div>
+
+            <!-- الرسائل -->
+            <div class="messages-container" id="messagesContainer">
+                <!-- سيتم تعبئتها بالجافا سكريبت -->
+                <div class="empty-state">
+                    <div class="empty-state-icon">💬</div>
+                    <h3 class="empty-state-title" data-ar="ابدأ محادثة" data-en="Start a Conversation">ابدأ محادثة</h3>
+                    <p class="empty-state-description" data-ar="اختر محادثة من القائمة أو ابدأ واحدة جديدة" data-en="Select a conversation from the list or start a new one">اختر محادثة من القائمة أو ابدأ واحدة جديدة</p>
+                </div>
+            </div>
+
+            <!-- مؤشر الكتابة -->
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+                <span data-ar="سارة تكتب..." data-en="Sara is typing...">سارة تكتب...</span>
+            </div>
+
+            <!-- صندوق الرسالة -->
+            <div class="message-input-container">
+                <div class="message-input-box">
+                    <button class="attachment-btn" title="إرفاق ملف">📎</button>
+                    <textarea class="message-input" placeholder="اكتب رسالتك..." id="messageInput"></textarea>
+                    <button class="emoji-btn" title="الإيقونات">😊</button>
+                    <button class="send-btn" onclick="sendMessage()" id="sendBtn">➤</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isArabic = true;
+        let currentChatId = null;
+        let user = JSON.parse(localStorage.getItem('user'));
+        let conversations = [
+            { id: 1, name: 'سارة أحمد', avatar: 'https://via.placeholder.com/150', lastMessage: 'رائع! سأرسل لك اللوحة غداً', time: 'الآن', unread: 2, online: true },
+            { id: 2, name: 'محمد علي', avatar: 'https://via.placeholder.com/150', lastMessage: 'شكراً لك على التعليق الجميل', time: 'منذ 5 دقائق', unread: 0, online: false },
+            { id: 3, name: 'ليلى حسن', avatar: 'https://via.placeholder.com/150', lastMessage: 'هل يمكنك مراجعة قصيدتي؟', time: 'منذ ساعة', unread: 1, online: true },
+            { id: 4, name: 'أحمد الموسيقار', avatar: 'https://via.placeholder.com/150', lastMessage: 'المقطوعة الجديدة جاهزة', time: 'أمس', unread: 0, online: true },
+            { id: 5, name: 'معرض الفن الحديث', avatar: 'https://via.placeholder.com/150', lastMessage: 'نود دعوتك للمعرض القادم', time: 'الاثنين', unread: 3, online: false }
+        ];
+
+        // تحديث شريط التنقل
+        function updateUserNav() {
+            const nav = document.getElementById('userNav');
+            if (!user) {
+                location.href = 'login.html';
+            }
+        }
+
+        // تحميل المحادثات
+        function loadConversations() {
+            const container = document.getElementById('conversationsList');
+            container.innerHTML = '';
+
+            conversations.forEach(chat => {
+                const item = document.createElement('div');
+                item.className = 'conversation-item';
+                if (chat.id === currentChatId) item.classList.add('active');
+                item.onclick = () => selectConversation(chat.id);
+
+                item.innerHTML = `
+                    <div class="conversation-avatar" style="background-image:url(${chat.avatar});background-size:cover;background-position:center;">
+                        ${chat.online ? '<div class="online-indicator"></div>' : ''}
+                    </div>
+                    <div class="conversation-info">
+                        <div class="conversation-name">${chat.name}</div>
+                        <div class="last-message">${chat.lastMessage}</div>
+                    </div>
+                    <div class="conversation-meta">
+                        <div class="message-time">${chat.time}</div>
+                        ${chat.unread > 0 ? `<div class="unread-count">${chat.unread}</div>` : ''}
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // اختيار محادثة
+        function selectConversation(chatId) {
+            currentChatId = chatId;
+            const chat = conversations.find(c => c.id === chatId);
+            
+            document.querySelector('.current-chat-name').textContent = chat.name;
+            document.querySelector('.current-chat-avatar').style.backgroundImage = `url(${chat.avatar})`;
+            document.querySelector('.current-chat-avatar').style.backgroundSize = 'cover';
+            document.querySelector('.current-chat-avatar').style.backgroundPosition = 'center';
+            document.querySelector('.current-chat-avatar').textContent = '';
+            document.querySelector('.current-chat-status').textContent = chat.online ? (isArabic ? 'متصلة الآن' : 'Online now') : (isArabic ? 'غير متصل' : 'Offline');
+
+            loadMessages(chatId);
+            loadConversations();
+        }
+
+        // تحميل الرسائل
+        function loadMessages(chatId) {
+            const container = document.getElementById('messagesContainer');
+            container.innerHTML = '';
+            const typing = document.getElementById('typingIndicator');
+            typing.style.display = 'none';
+
+            const messages = JSON.parse(localStorage.getItem(`chat_${chatId}`) || '[]');
+
+            if (messages.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💬</div>
+                        <h3 class="empty-state-title">${isArabic ? 'لا توجد رسائل بعد' : 'No messages yet'}</h3>
+                        <p class="empty-state-description">${isArabic ? 'كن أول من يرسل رسالة' : 'Be the first to send a message'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            messages.forEach(msg => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${msg.sender === 'me' ? 'sent' : 'received'}`;
+                
+                const time = new Date(msg.timestamp).toLocaleTimeString(isArabic ? 'ar' : 'en', { hour: '2-digit', minute: '2-digit' });
+
+                messageDiv.innerHTML = `
+                    <div class="message-avatar">${msg.sender === 'me' ? '👤' : '🎨'}</div>
+                    <div class="message-content">
+                        <div class="message-bubble">${msg.text}</div>
+                        <div class="message-time">${time}</div>
+                        ${msg.sender === 'me' ? '<div class="message-status status-read"></div>' : ''}
+                    </div>
+                `;
+                container.appendChild(messageDiv);
+            });
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // إرسال رسالة
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            if (!text || !currentChatId) return;
+
+            const messages = JSON.parse(localStorage.getItem(`chat_${currentChatId}`) || '[]');
+            const newMessage = {
+                id: Date.now(),
+                sender: 'me',
+                text: text,
+                timestamp: new Date().toISOString()
+            };
+
+            messages.push(newMessage);
+            localStorage.setItem(`chat_${currentChatId}`, JSON.stringify(messages));
+            input.value = '';
+            loadMessages(currentChatId);
+        }
+
+        // بدء محادثة جديدة
+        function startNewChat() {
+            alert(isArabic ? 'هذه الميزة قيد التطوير' : 'This feature is under development');
+        }
+
+        // البحث في المحادثات
+        function searchConversations(query) {
+            const items = document.querySelectorAll('.conversation-item');
+            query = query.toLowerCase();
+            
+            items.forEach(item => {
+                const name = item.querySelector('.conversation-name').textContent.toLowerCase();
+                if (name.includes(query)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // تبديل الشريط الجانبي (على الجوال)
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        // ترجمة الصفحة
+        function toggleLanguage() {
+            isArabic = !isArabic;
+            const elements = document.querySelectorAll('[data-ar][data-en]');
+            const placeholders = document.querySelectorAll('[data-placeholder-ar][data-placeholder-en]');
+            const langBtn = document.getElementById('langBtn');
+            const html = document.documentElement;
+            
+            if (isArabic) {
+                elements.forEach(el => {
+                    el.textContent = el.getAttribute('data-ar');
+                });
+                placeholders.forEach(el => {
+                    el.placeholder = el.getAttribute('data-placeholder-ar');
+                });
+                langBtn.textContent = 'English';
+                html.setAttribute('lang', 'ar');
+                html.setAttribute('dir', 'rtl');
+            } else {
+                elements.forEach(el => {
+                    el.textContent = el.getAttribute('data-en');
+                });
+                placeholders.forEach(el => {
+                    el.placeholder = el.getAttribute('data-placeholder-en');
+                });
+                langBtn.textContent = 'العربية';
+                html.setAttribute('lang', 'en');
+                html.setAttribute('dir', 'ltr');
+            }
+        }
+
+        // عند التحميل
+        document.addEventListener('DOMContentLoaded', () => {
+            updateUserNav();
+            loadConversations();
+            if (conversations.length > 0) {
+                selectConversation(1);
+            }
+        });
+
+        // محاكاة استلام رسالة
+        setTimeout(() => {
+            if (currentChatId && Math.random() > 0.5) {
+                const messages = JSON.parse(localStorage.getItem(`chat_${currentChatId}`) || '[]');
+                messages.push({
+                    id: Date.now(),
+                    sender: 'other',
+                    text: isArabic ? 'هذه رسالة تلقائية من الطرف الآخر' : 'This is an automated message from the other side',
+                    timestamp: new Date().toISOString()
+                });
+                localStorage.setItem(`chat_${currentChatId}`, JSON.stringify(messages));
+                loadMessages(currentChatId);
+            }
+        }, 3000);
+    </script>
+</body>
+</html>
